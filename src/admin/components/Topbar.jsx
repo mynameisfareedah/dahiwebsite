@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, Bell, ChevronDown, LogOut } from 'lucide-react';
+import { Menu, Bell, ChevronDown, LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useAdminProfile } from '../hooks/useAdminProfile';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +8,13 @@ import { useNavigate } from 'react-router-dom';
  * Topbar Component
  * Top navigation with user profile and notifications
  */
-export function Topbar({ onSidebarToggle, sidebarOpen }) {
+export function Topbar({
+  onSidebarToggle,
+  onSidebarCollapse,
+  sidebarOpen,
+  sidebarCollapsed,
+  menuButtonRef,
+}) {
   const { user, signOut } = useAdminAuth();
   const { displayName, email } = useAdminProfile();
   const navigate = useNavigate();
@@ -41,20 +47,35 @@ export function Topbar({ onSidebarToggle, sidebarOpen }) {
 
   return (
     <header className="bg-white border-b border-gray-200">
-      <div className="flex items-center justify-between px-6 py-4">
-        {/* Left Section - Menu Toggle */}
-        <button
-          onClick={onSidebarToggle}
-          className="p-2 hover:bg-gray-100 rounded-lg transition fixed left-4 top-4 z-50 bg-white/90 shadow-md"
-          aria-label="Toggle sidebar"
-          title="Open navigation"
-        >
-          {sidebarOpen ? (
-            <X className="w-6 h-6 text-gray-600" />
-          ) : (
-            <Menu className="w-6 h-6 text-gray-600" />
-          )}
-        </button>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex items-center gap-2">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={onSidebarToggle}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm transition hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:hidden"
+            aria-label={sidebarOpen ? 'Close admin navigation' : 'Open admin navigation'}
+            aria-expanded={sidebarOpen}
+            aria-controls="admin-sidebar"
+            title={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+          >
+            <Menu className="h-6 w-6" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onSidebarCollapse}
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 transition hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:inline-flex"
+            aria-label={sidebarCollapsed ? 'Expand admin sidebar' : 'Collapse admin sidebar'}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="admin-sidebar"
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed
+              ? <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              : <ChevronLeft className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
 
         {/* Spacer for desktop */}
         <div className="hidden lg:block flex-1" />
